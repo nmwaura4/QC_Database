@@ -25,17 +25,33 @@ def get_accounts():
         conn.close()
 
 
-def add_account(email, password, role):
+def get_next_account_id():
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            """
+            SELECT MAX(
+                COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'accounts'), 0),
+                COALESCE((SELECT MAX(id) FROM accounts), 0)
+            ) + 1
+            """
+        ).fetchone()
+        return row[0]
+    finally:
+        conn.close()
+
+
+def add_account(user_id, email, password, role):
     conn = get_connection()
     try:
         conn.execute(
-            "INSERT INTO accounts (email, password, role) VALUES (?, ?, ?)",
-            (email, password, role),
+            "INSERT INTO accounts (id, email, password, role) VALUES (?, ?, ?, ?)",
+            (user_id, email, password, role),
         )
         conn.commit()
         return True, "User added successfully."
     except sqlite3.IntegrityError:
-        return False, "That email already exists."
+        return False, "That ID or email already exists."
     finally:
         conn.close()
 
@@ -87,6 +103,12 @@ st.title("👤 User Management")
 st.caption("Add, update, or remove users from the QC Database application.")
 
 with st.form("add_user_form"):
+    user_id = st.number_input(
+        "Payroll Number (ID)",
+        min_value=1,
+        value=get_next_account_id(),
+        step=1,
+    )
     email = st.text_input("Email")
     password = st.text_input("Password", type="password")
     role = st.text_input("Role", placeholder="e.g. Technician or Analyst")
@@ -96,7 +118,9 @@ with st.form("add_user_form"):
         if not email.strip() or not password.strip() or not role.strip():
             st.warning("Email, password, and role are required.")
         else:
-            success, message = add_account(email.strip(), password.strip(), role.strip())
+            success, message = add_account(
+                int(user_id), email.strip(), password.strip(), role.strip()
+            )
             (st.success if success else st.error)(message)
             if success:
                 st.rerun()
