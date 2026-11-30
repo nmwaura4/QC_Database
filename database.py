@@ -82,8 +82,9 @@ def initialize_database():
     #=====================
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS accounts(
-
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        payroll_number INTEGER UNIQUE NOT NULL,
+        employee_name TEXT NOT NULL,
         email TEXT UNIQUE,
         password TEXT,
         role TEXT
@@ -223,7 +224,7 @@ def delete_record(record_id):
 
     cursor.execute(
 
-        "DELETE FROM users WHERE id=?",
+        "DELETE FROM records WHERE id=?",
 
         (record_id,)
 
