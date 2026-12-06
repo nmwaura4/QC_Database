@@ -33,6 +33,8 @@ if "forgot_password" not in st.session_state:
     st.session_state.forgot_password = False
 
 if st.session_state.logged_in:
+    # A full Streamlit rerun follows user interaction; refresh the inactivity timer.
+    st.session_state.last_activity = time.monotonic()
     enforce_session_timeout()
 
 if not st.session_state.logged_in:

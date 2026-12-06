@@ -20,7 +20,7 @@ cursor = conn.cursor()
 
 product_options = [
     "Montdorensis", "Californicus", "Cucumeris", "Swirskii",
-    "Hypoaspis", "Phytoseiulus", "lacewings", "Trichogramma", "Other"
+    "Hypoaspis", "Phytoseiulus", "lacewings", "Trichogramma","Tarmataventus","Mixed mite","Other"
 ]
 market_options = ["Export", "Local"]
 customer_options = [
